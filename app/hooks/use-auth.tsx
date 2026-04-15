@@ -47,11 +47,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Restore session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // Restore session on mount — always resolve loading even on network failure
+    const sessionPromise = supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ? buildAuthUser(session.user) : null);
-      setLoading(false);
     });
+
+    // Timeout fallback: if Supabase is unreachable, stop loading after 3s
+    const timeout = setTimeout(() => {
+      setLoading(false);
+    }, 3000);
+
+    sessionPromise
+      .catch(() => {
+        // Network failure — treat as logged out
+        setUser(null);
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        setLoading(false);
+      });
 
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -60,17 +74,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, []);
 
   const login = async (email: string, password: string): Promise<{ error: string | null }> => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    return { error: null };
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { error: error.message };
+      return { error: null };
+    } catch {
+      return { error: 'Network error. Please check your connection.' };
+    }
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore network errors on logout
+    }
     setUser(null);
   };
 
