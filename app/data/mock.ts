@@ -2,24 +2,6 @@
 
 export type UserRole = 'super-admin' | 'company-admin' | 'hr' | 'accountant' | 'employee';
 
-export interface MockUser {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  companyId?: string;
-  companyName?: string;
-  avatar?: string;
-}
-
-export const MOCK_USER: MockUser = {
-  id: 'user-1',
-  name: 'Alex Thompson',
-  email: 'alex@omnipayroll.com',
-  role: 'super-admin',
-  avatar: 'AT',
-};
-
 export const ROLE_DASHBOARDS: Record<UserRole, string> = {
   'super-admin': '/super-admin/dashboard',
   'company-admin': '/company-admin/dashboard',

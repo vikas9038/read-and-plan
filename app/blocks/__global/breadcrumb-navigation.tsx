@@ -7,6 +7,16 @@ export interface BreadcrumbNavigationProps {
   className?: string;
 }
 
+/** Segments that are role prefixes with no routable page — render as plain text only */
+const NON_NAVIGABLE_SEGMENTS = new Set([
+  'super-admin',
+  'company-admin',
+  'hr',
+  'accountant',
+  'employee',
+  'setup',
+]);
+
 const ROUTE_LABELS: Record<string, string> = {
   'super-admin': 'Super Admin',
   'company-admin': 'Company Admin',
@@ -55,7 +65,8 @@ export function BreadcrumbNavigation({ className }: BreadcrumbNavigationProps) {
     const href = '/' + pathSegments.slice(0, index + 1).join('/');
     const label = ROUTE_LABELS[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
     const isLast = index === pathSegments.length - 1;
-    return { href, label, isLast };
+    const isNonNavigable = NON_NAVIGABLE_SEGMENTS.has(segment);
+    return { href, label, isLast, isNonNavigable };
   });
 
   return (
@@ -66,8 +77,8 @@ export function BreadcrumbNavigation({ className }: BreadcrumbNavigationProps) {
       {crumbs.map((crumb) => (
         <span key={crumb.href} style={{ display: 'contents' }}>
           <ChevronRight className={style.separator} size={12} />
-          {crumb.isLast ? (
-            <span className={style.current}>{crumb.label}</span>
+          {crumb.isLast || crumb.isNonNavigable ? (
+            <span className={crumb.isLast ? style.current : style.item}>{crumb.label}</span>
           ) : (
             <Link to={crumb.href} className={style.item}>
               {crumb.label}
