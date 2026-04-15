@@ -5,7 +5,7 @@ import classnames from 'classnames';
 import style from './login-form.module.css';
 import { ROLE_DASHBOARDS } from '../../data/mock';
 import { useAuth } from '../../hooks/use-auth';
-import { findUserByCredentials } from '../../data/users';
+import { supabase } from '../../lib/supabase';
 
 export interface LoginFormProps {
   className?: string;
@@ -28,17 +28,19 @@ export function LoginForm({ className }: LoginFormProps) {
     }
     setLoading(true);
     setError('');
-    await new Promise((r) => setTimeout(r, 600));
 
-    const user = findUserByCredentials(email, password);
-    if (!user) {
-      setError('Invalid email or password. Please try again.');
+    const { error: authError } = await login(email, password);
+    if (authError) {
+      setError(authError);
       setLoading(false);
       return;
     }
 
-    login(user);
-    navigate(ROLE_DASHBOARDS[user.role], { replace: true });
+    // Session is set — useAuth will update user; read role from Supabase session directly.
+    const { data } = await supabase.auth.getSession();
+    const meta = data?.session?.user?.user_metadata ?? {};
+    const role = meta.role ?? 'super-admin';
+    navigate(ROLE_DASHBOARDS[role as keyof typeof ROLE_DASHBOARDS], { replace: true });
     setLoading(false);
   };
 

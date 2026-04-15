@@ -20,9 +20,9 @@ export function NavigationHeader({ className }: NavigationHeaderProps) {
   const navigate = useNavigate();
   const navItems = NAV_ITEMS[role];
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setDropdownOpen(false);
-    logout();
+    await logout();
     navigate('/login', { replace: true });
   };
 

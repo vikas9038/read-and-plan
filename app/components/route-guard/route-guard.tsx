@@ -11,16 +11,16 @@ interface RouteGuardProps {
  * Wrap protected page components with this guard.
  */
 export function RouteGuard({ children }: RouteGuardProps) {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (!loading && !isLoggedIn) {
       navigate('/login', { replace: true });
     }
-  }, [isLoggedIn, navigate]);
+  }, [isLoggedIn, loading, navigate]);
 
-  if (!isLoggedIn) return null;
+  if (loading || !isLoggedIn) return null;
 
   return <>{children}</>;
 }

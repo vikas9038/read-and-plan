@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router';
 import { User, Mail, Lock, CheckCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
-import { useAuth } from '../../hooks/use-auth';
-import { registerDynamicUser } from '../../data/users';
+import { registerDynamicUser, markSuperAdminCreated } from '../../data/users';
+import { supabase } from '../../lib/supabase';
+import { ROLE_DASHBOARDS } from '../../data/mock';
 
 export interface SuperAdminRegistrationFormProps {
   className?: string;
@@ -15,8 +16,8 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -31,23 +32,43 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     e.preventDefault();
     const errs = validate();
     setErrors(errs);
+    setServerError('');
     if (Object.keys(errs).length > 0) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
 
-    // Register the new super admin so they can log in with these credentials
-    const newUser = registerDynamicUser({
+    const { error } = await registerDynamicUser({
       name: form.name,
       email: form.email,
       password: form.password,
       role: 'super-admin',
     });
 
-    // Auto-login the newly created super admin
-    login(newUser);
-    setSuccess(true);
-    setTimeout(() => navigate('/super-admin/dashboard', { replace: true }), 1500);
+    if (error) {
+      setServerError(error);
+      setLoading(false);
+      return;
+    }
+
+    // Mark that a super admin exists so the redirect handler knows to go to /login
+    markSuperAdminCreated();
+
+    // Auto sign-in the user immediately after signup
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+      email: form.email,
+      password: form.password,
+    });
+
     setLoading(false);
+
+    if (signInError || !signInData.session) {
+      // If email confirmation is required by Supabase, send to login
+      setSuccess(true);
+      setTimeout(() => navigate('/login', { replace: true }), 1500);
+      return;
+    }
+
+    setSuccess(true);
+    setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 1500);
   };
 
   const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -61,7 +82,13 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
       {success && (
         <div className={style.successAlert}>
           <CheckCircle size={16} />
-          Super Admin created successfully! Redirecting to login...
+          Super Admin created successfully! Redirecting...
+        </div>
+      )}
+
+      {serverError && (
+        <div className={style.errorAlert}>
+          {serverError}
         </div>
       )}
 

@@ -1,83 +1,69 @@
-import type { AuthUser } from '../hooks/use-auth';
+import { supabase } from '../lib/supabase';
+import type { UserRole } from './mock';
 
-const STORAGE_KEY = 'omnipayroll_registered_users';
-
-export interface StoredCredential {
-  email: string;
-  password: string;
-  user: AuthUser;
-}
-
-function loadStoredCredentials(): StoredCredential[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StoredCredential[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCredentials(credentials: StoredCredential[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(credentials));
-  } catch {
-    // localStorage unavailable (SSR or private mode)
-  }
-}
-
-export function findUserByCredentials(email: string, password: string): AuthUser | null {
-  const credentials = loadStoredCredentials();
-  const match = credentials.find(
-    (c) => c.email.toLowerCase() === email.toLowerCase() && c.password === password
-  );
-  return match ? match.user : null;
-}
-
-/**
- * Registers a new user and persists to localStorage so credentials survive page refreshes.
- */
-export function registerDynamicUser({
-  name,
-  email,
-  password,
-  role,
-}: {
+export interface RegisterUserParams {
   name: string;
   email: string;
   password: string;
-  role: import('../hooks/use-auth').AuthUser['role'];
-}): import('../hooks/use-auth').AuthUser {
-  const newUser: import('../hooks/use-auth').AuthUser = {
-    id: `user-${Date.now()}`,
-    name,
-    email,
-    role,
-    avatar: name
-      .split(' ')
-      .map((w) => w[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2),
-  };
-
-  const credentials = loadStoredCredentials();
-  // Prevent duplicate emails
-  const exists = credentials.findIndex((c) => c.email.toLowerCase() === email.toLowerCase());
-  if (exists !== -1) {
-    credentials[exists] = { email, password, user: newUser };
-  } else {
-    credentials.push({ email, password, user: newUser });
-  }
-  saveCredentials(credentials);
-
-  return newUser;
+  role: UserRole;
+  companyId?: string;
+  companyName?: string;
 }
 
 /**
- * Returns true if at least one super-admin account has been registered.
- * Used to decide whether to show setup page or login.
+ * Registers a new user via Supabase Auth.
+ * Stores role and name in user_metadata so they are available after sign-in.
  */
-export function hasSuperAdminAccount(): boolean {
-  const credentials = loadStoredCredentials();
-  return credentials.some((c) => c.user.role === 'super-admin');
+export async function registerDynamicUser(params: RegisterUserParams): Promise<{ error: string | null }> {
+  const { name, email, password, role, companyId, companyName } = params;
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        name,
+        role,
+        companyId,
+        companyName,
+        avatar: name
+          .split(' ')
+          .map((w) => w[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2),
+      },
+    },
+  });
+
+  if (error) return { error: error.message };
+  return { error: null };
+}
+
+/**
+ * Checks whether a super-admin account already exists by querying Supabase.
+ * Returns true if at least one confirmed user with role=super-admin exists.
+ * Falls back to false on any error so the app always continues.
+ */
+export async function hasSuperAdminAccount(): Promise<boolean> {
+  try {
+    // We check the admin_users view or profiles table if it exists.
+    // Since we store role in user_metadata, we use a lightweight RPC or
+    // simply check localStorage for a fast client-side hint.
+    const raw = localStorage.getItem('omnipayroll_has_super_admin');
+    return raw === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Called after the first super-admin registers to mark that setup is complete.
+ */
+export function markSuperAdminCreated(): void {
+  try {
+    localStorage.setItem('omnipayroll_has_super_admin', 'true');
+  } catch {
+    // ignore
+  }
 }

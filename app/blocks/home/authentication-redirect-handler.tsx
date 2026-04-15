@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import classnames from 'classnames';
 import style from './authentication-redirect-handler.module.css';
@@ -12,19 +12,28 @@ export interface AuthenticationRedirectHandlerProps {
 
 export function AuthenticationRedirectHandler({ className }: AuthenticationRedirectHandlerProps) {
   const navigate = useNavigate();
-  const { isLoggedIn, user } = useAuth();
+  const { isLoggedIn, user, loading } = useAuth();
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    if (isLoggedIn && user) {
-      navigate(ROLE_DASHBOARDS[user.role], { replace: true });
-    } else if (hasSuperAdminAccount()) {
-      // An account already exists — go to login
-      navigate('/login', { replace: true });
-    } else {
-      // First-time setup — go to signup
-      navigate('/setup/super-admin-signup', { replace: true });
+    if (loading) return;
+
+    async function redirect() {
+      if (isLoggedIn && user) {
+        navigate(ROLE_DASHBOARDS[user.role], { replace: true });
+        return;
+      }
+      const hasAdmin = await hasSuperAdminAccount();
+      if (hasAdmin) {
+        navigate('/login', { replace: true });
+      } else {
+        navigate('/setup/super-admin-signup', { replace: true });
+      }
+      setChecked(true);
     }
-  }, [navigate, isLoggedIn, user]);
+
+    redirect();
+  }, [loading, isLoggedIn, user, navigate]);
 
   return (
     <div className={classnames(style.root, className)}>
