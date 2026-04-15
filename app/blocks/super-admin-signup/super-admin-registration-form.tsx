@@ -4,7 +4,7 @@ import { User, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
 import { markSuperAdminCreated } from '../../data/users';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseUrl } from '../../lib/supabase';
 import { ROLE_DASHBOARDS } from '../../data/mock';
 
 export interface SuperAdminRegistrationFormProps {
@@ -55,7 +55,11 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     });
 
     if (regError) {
-      setServerError(regError.message);
+      const msg =
+        regError.message === 'Failed to fetch'
+          ? `Failed to connect to Supabase (${supabaseUrl || 'URL not set'}). Check that VITE_SUPABASE_URL is correct and the dev server was restarted after saving secrets.`
+          : regError.message;
+      setServerError(msg);
       setLoading(false);
       return;
     }

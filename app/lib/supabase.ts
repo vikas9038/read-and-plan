@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Vite exposes only VITE_-prefixed env vars to the browser.
-// The project stores SUPABASE_URL / SUPABASE_ANON_KEY without the VITE_ prefix,
-// so we read them from import.meta.env using both conventions.
+// Vite exposes only VITE_-prefixed env vars to the browser at build time.
 const supabaseUrl: string =
   import.meta.env.VITE_SUPABASE_URL ||
   import.meta.env.VITE_PUBLIC_SUPABASE_URL ||
@@ -17,17 +15,24 @@ const supabaseServiceRoleKey: string =
   import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY || '';
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    '[supabase] Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. ' +
-    'Add these secrets with the VITE_ prefix so Vite can expose them to the browser.'
+  console.error(
+    '[supabase] Missing environment variables.\n' +
+    '  VITE_SUPABASE_URL    =', supabaseUrl || '(empty)',
+    '\n  VITE_SUPABASE_ANON_KEY =', supabaseAnonKey ? '(set)' : '(empty)',
+    '\nEnsure these secrets are saved with the VITE_ prefix and the dev server is restarted.'
   );
 }
 
+/** Resolved Supabase project URL — logged on init for debugging. */
+const resolvedUrl = supabaseUrl || 'https://placeholder.supabase.co';
+const resolvedKey = supabaseAnonKey || 'placeholder-anon-key';
+
+console.info('[supabase] Using URL:', resolvedUrl);
+
 /** Standard anon client — used everywhere for regular auth operations. */
-export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-anon-key',
-);
+export const supabase = createClient(resolvedUrl, resolvedKey);
+
+export { supabaseUrl, supabaseAnonKey, supabaseServiceRoleKey };
 
 /**
  * Admin client using the service-role key.
