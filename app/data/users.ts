@@ -82,3 +82,37 @@ export function findUserByCredentials(email: string, password: string): AuthUser
   );
   return match ? match.user : null;
 }
+
+/**
+ * Registers a new dynamic user at runtime (e.g. from the signup form).
+ * Adds the credential to the in-memory list so subsequent logins succeed.
+ */
+export function registerDynamicUser({
+  name,
+  email,
+  password,
+  role,
+}: {
+  name: string;
+  email: string;
+  password: string;
+  role: import('../hooks/use-auth').AuthUser['role'];
+}): import('../hooks/use-auth').AuthUser {
+  const newUser: import('../hooks/use-auth').AuthUser = {
+    id: `user-dyn-${Date.now()}`,
+    name,
+    email,
+    role,
+    avatar: name
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2),
+  };
+
+  // Add to in-memory credentials so login validation works in the same session
+  MOCK_CREDENTIALS.push({ email, password, user: newUser });
+
+  return newUser;
+}

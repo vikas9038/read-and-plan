@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import { User, Mail, Lock, CheckCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
+import { useAuth } from '../../hooks/use-auth';
+import { registerDynamicUser } from '../../data/users';
 
 export interface SuperAdminRegistrationFormProps {
   className?: string;
@@ -14,6 +16,7 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -31,8 +34,19 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     if (Object.keys(errs).length > 0) return;
     setLoading(true);
     await new Promise((r) => setTimeout(r, 800));
+
+    // Register the new super admin so they can log in with these credentials
+    const newUser = registerDynamicUser({
+      name: form.name,
+      email: form.email,
+      password: form.password,
+      role: 'super-admin',
+    });
+
+    // Auto-login the newly created super admin
+    login(newUser);
     setSuccess(true);
-    setTimeout(() => navigate('/login'), 2000);
+    setTimeout(() => navigate('/super-admin/dashboard', { replace: true }), 1500);
     setLoading(false);
   };
 
