@@ -10,7 +10,6 @@ import favicon from "/favicon.svg";
 import styles from "./root.module.css";
 import { NavigationHeader } from "./blocks/__global/navigation-header";
 import { BreadcrumbNavigation } from "./blocks/__global/breadcrumb-navigation";
-import { FooterInformation } from "./blocks/__global/footer-information";
 import { Sidebar } from "./components/sidebar/sidebar";
 import { AuthProvider, useAuth } from "./hooks/use-auth";
 import { useEffect } from "react";
@@ -61,7 +60,6 @@ function AppShell() {
           <Outlet />
         </main>
       </div>
-      <FooterInformation />
     </div>
   );
 }
