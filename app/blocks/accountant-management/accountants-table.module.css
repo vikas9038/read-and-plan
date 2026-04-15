@@ -12,3 +12,4 @@
 .actionBtn:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
 .actionBtn svg { width: 14px; height: 14px; }
 .dangerBtn:hover { background: var(--color-error-bg); color: var(--color-error); border-color: var(--color-error-border); }
+.empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--color-text-secondary); font-size: var(--text-sm); }

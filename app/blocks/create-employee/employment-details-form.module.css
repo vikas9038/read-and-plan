@@ -4,4 +4,6 @@
 .formGroup { display: flex; flex-direction: column; gap: var(--space-2); }
 .label { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-secondary); }
 .input, .select { background: var(--color-bg-input); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); color: var(--color-text-primary); font-size: var(--text-sm); width: 100%; }
-.input:focus, .select:focus { outline: none; border-color: var(--color-border-focus); }
+.input:focus, .select:focus { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15); }
+.inputError { border-color: var(--color-error) !important; }
+.error { font-size: var(--text-xs); color: var(--color-error); margin-top: 2px; }
