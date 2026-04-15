@@ -1,0 +1,8 @@
+.root { background: var(--gradient-card); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.title { font-family: var(--family-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-text-primary); }
+.list { display: flex; flex-direction: column; gap: var(--space-3); }
+.item { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border-subtle); }
+.item:last-child { border-bottom: none; }
+.leaveType { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-primary); }
+.balance { font-family: var(--family-display); font-size: var(--text-lg); font-weight: 700; color: var(--color-primary); }

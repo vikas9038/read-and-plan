@@ -1,0 +1,32 @@
+.appLayout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.appMain {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.pageContent {
+  flex: 1;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.navigationHeader {
+}
+
+.breadcrumbNavigation {
+}
+
+.footerInformation {
+}

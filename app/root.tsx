@@ -1,29 +1,58 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
-
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { Route } from "./+types/root";
 import colorSchemeApi from "@dazl/color-scheme/client?url";
 import { ErrorBoundary as ErrorBoundaryRoot } from "~/components/error-boundary/error-boundary";
-
 import "./styles/reset.css";
 import "./styles/global.css";
 import "./styles/theme.css";
 import { useColorScheme } from "@dazl/color-scheme/react";
 import favicon from "/favicon.svg";
+import styles from "./root.module.css";
+import { NavigationHeader } from "./blocks/__global/navigation-header";
+import { BreadcrumbNavigation } from "./blocks/__global/breadcrumb-navigation";
+import { FooterInformation } from "./blocks/__global/footer-information";
+import { Sidebar } from "./components/sidebar/sidebar";
 
 export const links: Route.LinksFunction = () => [
-  {
-    rel: "icon",
-    href: favicon,
-    type: "image/svg+xml",
-  },
+  { rel: "icon", href: favicon, type: "image/svg+xml" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap",
   },
-  /* Placeholder for Google Fonts link */
 ];
+
+const AUTH_ROUTES = ['/', '/login', '/forgot-password', '/setup/super-admin-signup'];
+
+function AppShell() {
+  const location = useLocation();
+  const isAuthPage = AUTH_ROUTES.includes(location.pathname) || location.pathname.startsWith('/reset-password');
+
+  if (isAuthPage) {
+    return (
+      <div className={styles.appLayout}>
+        <Outlet />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.appLayout}>
+      <div className={styles.header}>
+        <NavigationHeader />
+        <BreadcrumbNavigation />
+      </div>
+      <div className={styles.appMain}>
+        <Sidebar />
+        <main className={styles.pageContent}>
+          <Outlet />
+        </main>
+      </div>
+      <FooterInformation />
+    </div>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { rootCssClass, resolvedScheme } = useColorScheme();
@@ -46,7 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return <AppShell />;
 }
 
 export const ErrorBoundary = ErrorBoundaryRoot;

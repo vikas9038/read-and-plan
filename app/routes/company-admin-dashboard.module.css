@@ -1,0 +1,5 @@
+.root { padding: var(--space-8); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+.gridWide { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); margin-top: var(--space-5); }
+@media (max-width: 1100px) { .gridWide { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .root { padding: var(--space-4); } .grid { grid-template-columns: 1fr; } }

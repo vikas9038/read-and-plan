@@ -1,0 +1,4 @@
+.root { padding: var(--space-8); max-width: 800px; }
+.header { margin-bottom: var(--space-6); }
+.header h1 { font-family: var(--family-display); font-size: var(--text-2xl); font-weight: 700; color: var(--color-text-primary); }
+.header p { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }

@@ -1,0 +1,2 @@
+.root { padding: var(--space-8); }
+@media (max-width: 768px) { .root { padding: var(--space-4); } }
