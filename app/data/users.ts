@@ -1,91 +1,40 @@
-/**
- * Mock user credentials for demo login.
- * Each entry maps an email to a user profile returned on successful login.
- */
 import type { AuthUser } from '../hooks/use-auth';
 
-export interface MockCredential {
+const STORAGE_KEY = 'omnipayroll_registered_users';
+
+export interface StoredCredential {
   email: string;
   password: string;
   user: AuthUser;
 }
 
-export const MOCK_CREDENTIALS: MockCredential[] = [
-  {
-    email: 'superadmin@omnipayroll.com',
-    password: 'password123',
-    user: {
-      id: 'user-1',
-      name: 'Alex Thompson',
-      email: 'superadmin@omnipayroll.com',
-      role: 'super-admin',
-      avatar: 'AT',
-    },
-  },
-  {
-    email: 'admin@acmecorp.com',
-    password: 'password123',
-    user: {
-      id: 'user-2',
-      name: 'Sarah Mitchell',
-      email: 'admin@acmecorp.com',
-      role: 'company-admin',
-      companyId: 'company-1',
-      companyName: 'Acme Corp',
-      avatar: 'SM',
-    },
-  },
-  {
-    email: 'hr@acmecorp.com',
-    password: 'password123',
-    user: {
-      id: 'user-3',
-      name: 'James Carter',
-      email: 'hr@acmecorp.com',
-      role: 'hr',
-      companyId: 'company-1',
-      companyName: 'Acme Corp',
-      avatar: 'JC',
-    },
-  },
-  {
-    email: 'accountant@acmecorp.com',
-    password: 'password123',
-    user: {
-      id: 'user-4',
-      name: 'Priya Sharma',
-      email: 'accountant@acmecorp.com',
-      role: 'accountant',
-      companyId: 'company-1',
-      companyName: 'Acme Corp',
-      avatar: 'PS',
-    },
-  },
-  {
-    email: 'employee@acmecorp.com',
-    password: 'password123',
-    user: {
-      id: 'user-5',
-      name: 'Daniel Lee',
-      email: 'employee@acmecorp.com',
-      role: 'employee',
-      companyId: 'company-1',
-      companyName: 'Acme Corp',
-      avatar: 'DL',
-    },
-  },
-];
+function loadStoredCredentials(): StoredCredential[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as StoredCredential[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCredentials(credentials: StoredCredential[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(credentials));
+  } catch {
+    // localStorage unavailable (SSR or private mode)
+  }
+}
 
 export function findUserByCredentials(email: string, password: string): AuthUser | null {
-  const match = MOCK_CREDENTIALS.find(
+  const credentials = loadStoredCredentials();
+  const match = credentials.find(
     (c) => c.email.toLowerCase() === email.toLowerCase() && c.password === password
   );
   return match ? match.user : null;
 }
 
 /**
- * Registers a new dynamic user at runtime (e.g. from the signup form).
- * Adds the credential to the in-memory list so subsequent logins succeed.
+ * Registers a new user and persists to localStorage so credentials survive page refreshes.
  */
 export function registerDynamicUser({
   name,
@@ -99,7 +48,7 @@ export function registerDynamicUser({
   role: import('../hooks/use-auth').AuthUser['role'];
 }): import('../hooks/use-auth').AuthUser {
   const newUser: import('../hooks/use-auth').AuthUser = {
-    id: `user-dyn-${Date.now()}`,
+    id: `user-${Date.now()}`,
     name,
     email,
     role,
@@ -111,8 +60,24 @@ export function registerDynamicUser({
       .slice(0, 2),
   };
 
-  // Add to in-memory credentials so login validation works in the same session
-  MOCK_CREDENTIALS.push({ email, password, user: newUser });
+  const credentials = loadStoredCredentials();
+  // Prevent duplicate emails
+  const exists = credentials.findIndex((c) => c.email.toLowerCase() === email.toLowerCase());
+  if (exists !== -1) {
+    credentials[exists] = { email, password, user: newUser };
+  } else {
+    credentials.push({ email, password, user: newUser });
+  }
+  saveCredentials(credentials);
 
   return newUser;
+}
+
+/**
+ * Returns true if at least one super-admin account has been registered.
+ * Used to decide whether to show setup page or login.
+ */
+export function hasSuperAdminAccount(): boolean {
+  const credentials = loadStoredCredentials();
+  return credentials.some((c) => c.user.role === 'super-admin');
 }

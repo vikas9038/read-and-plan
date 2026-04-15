@@ -106,16 +106,6 @@ export function LoginForm({ className }: LoginFormProps) {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
-
-      <div className={style.demoCredentials}>
-        <p className={style.demoTitle}>Demo credentials:</p>
-        <p className={style.demoItem}><strong>Super Admin:</strong> superadmin@omnipayroll.com</p>
-        <p className={style.demoItem}><strong>Company Admin:</strong> admin@acmecorp.com</p>
-        <p className={style.demoItem}><strong>HR:</strong> hr@acmecorp.com</p>
-        <p className={style.demoItem}><strong>Accountant:</strong> accountant@acmecorp.com</p>
-        <p className={style.demoItem}><strong>Employee:</strong> employee@acmecorp.com</p>
-        <p className={style.demoItem}><em>Password for all: password123</em></p>
-      </div>
     </div>
   );
 }
