@@ -41,15 +41,11 @@ export async function registerDynamicUser(params: RegisterUserParams): Promise<{
 }
 
 /**
- * Checks whether a super-admin account already exists by querying Supabase.
- * Returns true if at least one confirmed user with role=super-admin exists.
- * Falls back to false on any error so the app always continues.
+ * Checks whether a super-admin account already exists.
+ * Uses a lightweight localStorage flag set after first signup.
  */
 export async function hasSuperAdminAccount(): Promise<boolean> {
   try {
-    // We check the admin_users view or profiles table if it exists.
-    // Since we store role in user_metadata, we use a lightweight RPC or
-    // simply check localStorage for a fast client-side hint.
     const raw = localStorage.getItem('omnipayroll_has_super_admin');
     return raw === 'true';
   } catch {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { User, Mail, Lock, CheckCircle } from 'lucide-react';
+import { User, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
 import { registerDynamicUser, markSuperAdminCreated } from '../../data/users';
@@ -17,12 +17,13 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const navigate = useNavigate();
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name) e.name = 'Full name is required';
-    if (!form.email) e.email = 'Email is required';
+    if (!form.name.trim()) e.name = 'Full name is required';
+    if (!form.email.trim()) e.email = 'Email is required';
     if (form.password.length < 8) e.password = 'Password must be at least 8 characters';
     if (form.password !== form.confirm) e.confirm = 'Passwords do not match';
     return e;
@@ -33,26 +34,28 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     const errs = validate();
     setErrors(errs);
     setServerError('');
+    setNeedsConfirmation(false);
     if (Object.keys(errs).length > 0) return;
     setLoading(true);
 
-    const { error } = await registerDynamicUser({
+    // Step 1: Register via Supabase Auth
+    const { error: regError } = await registerDynamicUser({
       name: form.name,
       email: form.email,
       password: form.password,
       role: 'super-admin',
     });
 
-    if (error) {
-      setServerError(error);
+    if (regError) {
+      setServerError(regError);
       setLoading(false);
       return;
     }
 
-    // Mark that a super admin exists so the redirect handler knows to go to /login
+    // Mark super admin as created so home redirect goes to /login next time
     markSuperAdminCreated();
 
-    // Auto sign-in the user immediately after signup
+    // Step 2: Auto sign-in immediately after signup
     const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
       email: form.email,
       password: form.password,
@@ -60,15 +63,15 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
 
     setLoading(false);
 
-    if (signInError || !signInData.session) {
-      // If email confirmation is required by Supabase, send to login
-      setSuccess(true);
-      setTimeout(() => navigate('/login', { replace: true }), 1500);
+    if (signInError || !signInData?.session) {
+      // Supabase requires email confirmation — inform the user
+      setNeedsConfirmation(true);
       return;
     }
 
+    // Step 3: Redirect to super-admin dashboard
     setSuccess(true);
-    setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 1500);
+    setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 800);
   };
 
   const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -82,57 +85,96 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
       {success && (
         <div className={style.successAlert}>
           <CheckCircle size={16} />
-          Super Admin created successfully! Redirecting...
+          Account created! Redirecting to dashboard...
+        </div>
+      )}
+
+      {needsConfirmation && (
+        <div className={style.infoAlert}>
+          <CheckCircle size={16} />
+          Account created! Please check your email to confirm your address, then{' '}
+          <a href="/login">sign in</a>.
         </div>
       )}
 
       {serverError && (
         <div className={style.errorAlert}>
+          <AlertCircle size={16} />
           {serverError}
         </div>
       )}
 
-      <form className={style.form} onSubmit={handleSubmit}>
-        <div className={style.formGroup}>
-          <label className={style.label}>Full Name</label>
-          <div className={style.inputWrapper}>
-            <User className={style.inputIcon} />
-            <input className={style.input} type="text" placeholder="John Smith" value={form.name} onChange={set('name')} />
+      {!success && !needsConfirmation && (
+        <form className={style.form} onSubmit={handleSubmit}>
+          <div className={style.formGroup}>
+            <label className={style.label}>Full Name</label>
+            <div className={style.inputWrapper}>
+              <User className={style.inputIcon} />
+              <input
+                className={style.input}
+                type="text"
+                placeholder="John Smith"
+                value={form.name}
+                onChange={set('name')}
+                autoComplete="name"
+              />
+            </div>
+            {errors.name && <span className={style.errorText}>{errors.name}</span>}
           </div>
-          {errors.name && <span className={style.errorText}>{errors.name}</span>}
-        </div>
 
-        <div className={style.formGroup}>
-          <label className={style.label}>Email Address</label>
-          <div className={style.inputWrapper}>
-            <Mail className={style.inputIcon} />
-            <input className={style.input} type="email" placeholder="admin@omnipayroll.com" value={form.email} onChange={set('email')} />
+          <div className={style.formGroup}>
+            <label className={style.label}>Email Address</label>
+            <div className={style.inputWrapper}>
+              <Mail className={style.inputIcon} />
+              <input
+                className={style.input}
+                type="email"
+                placeholder="admin@omnipayroll.com"
+                value={form.email}
+                onChange={set('email')}
+                autoComplete="email"
+              />
+            </div>
+            {errors.email && <span className={style.errorText}>{errors.email}</span>}
           </div>
-          {errors.email && <span className={style.errorText}>{errors.email}</span>}
-        </div>
 
-        <div className={style.formGroup}>
-          <label className={style.label}>Password</label>
-          <div className={style.inputWrapper}>
-            <Lock className={style.inputIcon} />
-            <input className={style.input} type="password" placeholder="Minimum 8 characters" value={form.password} onChange={set('password')} />
+          <div className={style.formGroup}>
+            <label className={style.label}>Password</label>
+            <div className={style.inputWrapper}>
+              <Lock className={style.inputIcon} />
+              <input
+                className={style.input}
+                type="password"
+                placeholder="Minimum 8 characters"
+                value={form.password}
+                onChange={set('password')}
+                autoComplete="new-password"
+              />
+            </div>
+            {errors.password && <span className={style.errorText}>{errors.password}</span>}
           </div>
-          {errors.password && <span className={style.errorText}>{errors.password}</span>}
-        </div>
 
-        <div className={style.formGroup}>
-          <label className={style.label}>Confirm Password</label>
-          <div className={style.inputWrapper}>
-            <Lock className={style.inputIcon} />
-            <input className={style.input} type="password" placeholder="Repeat password" value={form.confirm} onChange={set('confirm')} />
+          <div className={style.formGroup}>
+            <label className={style.label}>Confirm Password</label>
+            <div className={style.inputWrapper}>
+              <Lock className={style.inputIcon} />
+              <input
+                className={style.input}
+                type="password"
+                placeholder="Repeat password"
+                value={form.confirm}
+                onChange={set('confirm')}
+                autoComplete="new-password"
+              />
+            </div>
+            {errors.confirm && <span className={style.errorText}>{errors.confirm}</span>}
           </div>
-          {errors.confirm && <span className={style.errorText}>{errors.confirm}</span>}
-        </div>
 
-        <button type="submit" className={style.submitBtn} disabled={loading || success}>
-          {loading ? 'Creating Account...' : 'Create Super Admin Account'}
-        </button>
-      </form>
+          <button type="submit" className={style.submitBtn} disabled={loading}>
+            {loading ? 'Creating Account...' : 'Create Super Admin Account'}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
