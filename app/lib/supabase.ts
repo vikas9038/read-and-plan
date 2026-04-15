@@ -1,5 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+// Try Vite-injected env vars first (client-side), then fall back to nothing.
+// For server-side usage, use createSupabaseClient() with explicit credentials.
 const supabaseUrl: string =
   import.meta.env.VITE_SUPABASE_URL ||
   import.meta.env.VITE_PUBLIC_SUPABASE_URL ||
@@ -15,11 +17,6 @@ const supabaseServiceRoleKey: string =
 
 if (supabaseUrl) {
   console.info('[supabase] Connecting to:', supabaseUrl);
-} else {
-  console.error(
-    '[supabase] VITE_SUPABASE_URL is not set. ' +
-    'Save the secret and restart the dev server.'
-  );
 }
 
 const resolvedUrl = supabaseUrl || 'https://placeholder.supabase.co';
@@ -33,6 +30,14 @@ export { supabaseUrl, supabaseAnonKey, supabaseServiceRoleKey };
 /** Returns true when Supabase env vars are properly configured. */
 export function isSupabaseConfigured(): boolean {
   return Boolean(supabaseUrl && supabaseAnonKey);
+}
+
+/**
+ * Creates a Supabase client with explicit credentials.
+ * Use this when you have credentials passed from a server loader.
+ */
+export function createSupabaseClient(url: string, anonKey: string): SupabaseClient {
+  return createClient(url, anonKey);
 }
 
 /**

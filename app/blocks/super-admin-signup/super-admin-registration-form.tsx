@@ -4,14 +4,20 @@ import { User, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
 import { markSuperAdminCreated } from '../../data/users';
-import { supabase, supabaseUrl, isSupabaseConfigured } from '../../lib/supabase';
+import { createSupabaseClient } from '../../lib/supabase';
 import { ROLE_DASHBOARDS } from '../../data/mock';
 
 export interface SuperAdminRegistrationFormProps {
   className?: string;
+  supabaseUrl: string;
+  supabaseAnonKey: string;
 }
 
-export function SuperAdminRegistrationForm({ className }: SuperAdminRegistrationFormProps) {
+export function SuperAdminRegistrationForm({
+  className,
+  supabaseUrl,
+  supabaseAnonKey,
+}: SuperAdminRegistrationFormProps) {
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
@@ -35,17 +41,19 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     setServerError('');
     if (Object.keys(errs).length > 0) return;
 
-    if (!isSupabaseConfigured()) {
+    if (!supabaseUrl || !supabaseAnonKey) {
       setServerError(
-        'Supabase is not configured. Save VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as secrets, then restart the dev server for Vite to pick them up.'
+        'Supabase is not configured. Ensure SUPABASE_URL and SUPABASE_ANON_KEY are saved as secrets in the Dazl project settings.'
       );
       return;
     }
 
     setLoading(true);
 
+    const client = createSupabaseClient(supabaseUrl, supabaseAnonKey);
+
     // Step 1: Register via Supabase Auth
-    const { data: signUpData, error: regError } = await supabase.auth.signUp({
+    const { data: signUpData, error: regError } = await client.auth.signUp({
       email: form.email,
       password: form.password,
       options: {
@@ -65,7 +73,7 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     if (regError) {
       const msg =
         regError.message === 'Failed to fetch'
-          ? `Failed to connect to Supabase (${supabaseUrl || 'URL not configured'}). Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are saved as secrets and the dev server was restarted.`
+          ? `Failed to connect to Supabase (${supabaseUrl}). Check that the URL is correct and reachable.`
           : regError.message;
       setServerError(msg);
       setLoading(false);
@@ -84,7 +92,7 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     }
 
     // Step 3: Try auto sign-in (works when email confirmation is disabled)
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+    const { data: signInData, error: signInError } = await client.auth.signInWithPassword({
       email: form.email,
       password: form.password,
     });
