@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { User, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
-import { registerDynamicUser, markSuperAdminCreated } from '../../data/users';
+import { markSuperAdminCreated } from '../../data/users';
 import { supabase } from '../../lib/supabase';
 import { ROLE_DASHBOARDS } from '../../data/mock';
 
@@ -17,7 +17,6 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const navigate = useNavigate();
 
   const validate = () => {
@@ -34,20 +33,29 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     const errs = validate();
     setErrors(errs);
     setServerError('');
-    setNeedsConfirmation(false);
     if (Object.keys(errs).length > 0) return;
     setLoading(true);
 
     // Step 1: Register via Supabase Auth
-    const { error: regError } = await registerDynamicUser({
-      name: form.name,
+    const { data: signUpData, error: regError } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
-      role: 'super-admin',
+      options: {
+        data: {
+          name: form.name,
+          role: 'super-admin',
+          avatar: form.name
+            .split(' ')
+            .map((w) => w[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2),
+        },
+      },
     });
 
     if (regError) {
-      setServerError(regError);
+      setServerError(regError.message);
       setLoading(false);
       return;
     }
@@ -55,7 +63,15 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     // Mark super admin as created so home redirect goes to /login next time
     markSuperAdminCreated();
 
-    // Step 2: Auto sign-in immediately after signup
+    // Step 2: Use session from signUp if available (email confirmation disabled)
+    if (signUpData?.session) {
+      setLoading(false);
+      setSuccess(true);
+      setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 800);
+      return;
+    }
+
+    // Step 3: Try auto sign-in (works when email confirmation is disabled)
     const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
       email: form.email,
       password: form.password,
@@ -63,15 +79,20 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
 
     setLoading(false);
 
-    if (signInError || !signInData?.session) {
-      // Supabase requires email confirmation — inform the user
-      setNeedsConfirmation(true);
+    if (signInData?.session) {
+      setSuccess(true);
+      setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 800);
       return;
     }
 
-    // Step 3: Redirect to super-admin dashboard
-    setSuccess(true);
-    setTimeout(() => navigate(ROLE_DASHBOARDS['super-admin'], { replace: true }), 800);
+    // Email confirmation required — treat signup as success, send to login
+    if (signInError?.message?.toLowerCase().includes('email not confirmed')) {
+      setSuccess(true);
+      setTimeout(() => navigate('/login', { replace: true }), 1200);
+      return;
+    }
+
+    setServerError(signInError?.message || 'Sign-in failed. Please try logging in manually.');
   };
 
   const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -89,14 +110,6 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
         </div>
       )}
 
-      {needsConfirmation && (
-        <div className={style.infoAlert}>
-          <CheckCircle size={16} />
-          Account created! Please check your email to confirm your address, then{' '}
-          <a href="/login">sign in</a>.
-        </div>
-      )}
-
       {serverError && (
         <div className={style.errorAlert}>
           <AlertCircle size={16} />
@@ -104,7 +117,7 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
         </div>
       )}
 
-      {!success && !needsConfirmation && (
+      {!success && (
         <form className={style.form} onSubmit={handleSubmit}>
           <div className={style.formGroup}>
             <label className={style.label}>Full Name</label>
