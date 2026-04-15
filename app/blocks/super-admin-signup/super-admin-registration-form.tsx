@@ -4,7 +4,7 @@ import { User, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import classnames from 'classnames';
 import style from './super-admin-registration-form.module.css';
 import { markSuperAdminCreated } from '../../data/users';
-import { supabase, supabaseUrl } from '../../lib/supabase';
+import { supabase, supabaseUrl, isSupabaseConfigured } from '../../lib/supabase';
 import { ROLE_DASHBOARDS } from '../../data/mock';
 
 export interface SuperAdminRegistrationFormProps {
@@ -34,6 +34,14 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     setErrors(errs);
     setServerError('');
     if (Object.keys(errs).length > 0) return;
+
+    if (!isSupabaseConfigured()) {
+      setServerError(
+        'Supabase is not configured. Save VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as secrets, then restart the dev server for Vite to pick them up.'
+      );
+      return;
+    }
+
     setLoading(true);
 
     // Step 1: Register via Supabase Auth
@@ -57,7 +65,7 @@ export function SuperAdminRegistrationForm({ className }: SuperAdminRegistration
     if (regError) {
       const msg =
         regError.message === 'Failed to fetch'
-          ? `Failed to connect to Supabase (${supabaseUrl || 'URL not set'}). Check that VITE_SUPABASE_URL is correct and the dev server was restarted after saving secrets.`
+          ? `Failed to connect to Supabase (${supabaseUrl || 'URL not configured'}). Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are saved as secrets and the dev server was restarted.`
           : regError.message;
       setServerError(msg);
       setLoading(false);
