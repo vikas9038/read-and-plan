@@ -4,7 +4,7 @@ import type { Company } from './use-companies';
 
 const STORAGE_KEY = 'omnipayroll_companies';
 
-function load(): Company[] {
+function loadAll(): Company[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -13,7 +13,7 @@ function load(): Company[] {
   }
 }
 
-function save(companies: Company[]) {
+function saveAll(companies: Company[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(companies));
 }
 
@@ -29,7 +29,7 @@ export function useEditCompany(companyId?: string) {
 
   useEffect(() => {
     if (!companyId) return;
-    const all = load();
+    const all = loadAll();
     const found = all.find((c) => c.id === companyId) ?? null;
     setCompany(found);
     if (found) setForm({ ...found });
@@ -57,14 +57,23 @@ export function useEditCompany(companyId?: string) {
     if (Object.keys(e).length > 0) { setErrors(e); return; }
     if (!companyId) return;
     setLoading(true);
-    const all = load();
+
+    const all = loadAll();
     const idx = all.findIndex((c) => c.id === companyId);
     if (idx !== -1) {
-      all[idx] = { ...all[idx], ...form } as Company;
-      save(all);
+      const updated: Company = { ...all[idx], ...form } as Company;
+      // If a new password was provided, store it (plain text for demo; in production use hashed)
+      if (adminPassword) {
+        (updated as Company & { adminPassword?: string }).adminPassword = adminPassword;
+      }
+      all[idx] = updated;
+      saveAll(all);
     }
+
     setLoading(false);
     setSaved(true);
+    setAdminPassword('');
+    setAdminConfirm('');
     setTimeout(() => {
       setSaved(false);
       navigate(`/super-admin/companies/${companyId}`);
