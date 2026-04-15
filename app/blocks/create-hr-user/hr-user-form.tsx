@@ -1,6 +1,8 @@
 import classnames from 'classnames';
 import style from './hr-user-form.module.css';
 import type { HrUserFormData } from '../../hooks/use-create-hr-user';
+import { useBranches } from '../../hooks/use-branches';
+import { useAuth } from '../../hooks/use-auth';
 
 export interface HrUserFormProps {
   className?: string;
@@ -10,6 +12,9 @@ export interface HrUserFormProps {
 }
 
 export function HrUserForm({ className, form, errors, setField }: HrUserFormProps) {
+  const { user } = useAuth();
+  const { branches } = useBranches(user?.companyId);
+
   return (
     <div className={classnames(style.root, className)}>
       <h3 className={style.title}>HR User Details</h3>
@@ -43,8 +48,16 @@ export function HrUserForm({ className, form, errors, setField }: HrUserFormProp
           {errors.confirmPassword && <span className={style.error}>{errors.confirmPassword}</span>}
         </div>
         <div className={style.formGroup}>
-          <label className={style.label}>Assign to Branch/Team</label>
-          <input className={style.input} value={form.assignedTo} onChange={(e) => setField('assignedTo', e.target.value)} placeholder="Branch or team name" />
+          <label className={style.label}>Assign to Branch</label>
+          <select className={style.select} value={form.assignedTo} onChange={(e) => setField('assignedTo', e.target.value)}>
+            <option value="">— Select branch —</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.name}>{b.name}</option>
+            ))}
+          </select>
+          {branches.length === 0 && (
+            <span className={style.hint}>No branches yet — <a href="/company-admin/branches/create">create one first</a></span>
+          )}
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Account Status</label>

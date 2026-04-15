@@ -1,6 +1,10 @@
 import classnames from 'classnames';
 import style from './employment-details-form.module.css';
 import type { EmployeeFormData } from '../../hooks/use-create-employee';
+import { useDepartments } from '../../hooks/use-departments';
+import { useBranches } from '../../hooks/use-branches';
+import { useTeams } from '../../hooks/use-teams';
+import { useAuth } from '../../hooks/use-auth';
 
 export interface EmploymentDetailsFormProps {
   className?: string;
@@ -10,6 +14,11 @@ export interface EmploymentDetailsFormProps {
 }
 
 export function EmploymentDetailsForm({ className, form, errors, setField }: EmploymentDetailsFormProps) {
+  const { user } = useAuth();
+  const { departments } = useDepartments(user?.companyId);
+  const { branches } = useBranches(user?.companyId);
+  const { teams } = useTeams(user?.companyId);
+
   return (
     <div className={classnames(style.root, className)}>
       <h3 className={style.title}>Employment Details</h3>
@@ -26,7 +35,10 @@ export function EmploymentDetailsForm({ className, form, errors, setField }: Emp
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Department</label>
-          <input className={style.input} value={form.dept} onChange={(e) => setField('dept', e.target.value)} placeholder="Department name" />
+          <select className={style.select} value={form.dept} onChange={(e) => setField('dept', e.target.value)}>
+            <option value="">— Select department —</option>
+            {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+          </select>
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Designation</label>
@@ -38,11 +50,17 @@ export function EmploymentDetailsForm({ className, form, errors, setField }: Emp
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Branch</label>
-          <input className={style.input} value={form.branch} onChange={(e) => setField('branch', e.target.value)} placeholder="Branch name" />
+          <select className={style.select} value={form.branch} onChange={(e) => setField('branch', e.target.value)}>
+            <option value="">— Select branch —</option>
+            {branches.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+          </select>
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Team</label>
-          <input className={style.input} value={form.team} onChange={(e) => setField('team', e.target.value)} placeholder="Team name" />
+          <select className={style.select} value={form.team} onChange={(e) => setField('team', e.target.value)}>
+            <option value="">— Select team —</option>
+            {teams.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
+          </select>
         </div>
         <div className={style.formGroup}>
           <label className={style.label}>Work Type</label>
