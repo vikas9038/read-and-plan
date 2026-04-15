@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import classnames from 'classnames';
 import style from './reset-confirmation-modal.module.css';
-import { supabase, getAdminClient } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import { markSuperAdminCreated } from '../../data/users';
 
 export interface ResetConfirmationModalProps { className?: string; }
@@ -23,18 +23,47 @@ function clearAllAppData() {
   sessionStorage.clear();
 }
 
+const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || '';
+const SERVICE_ROLE_KEY: string = import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY || '';
+
 /**
- * Attempts to delete ALL users from Supabase Auth using the admin client.
- * Requires VITE_SUPABASE_SERVICE_ROLE_KEY to be configured.
+ * Deletes ALL users from Supabase Auth via the Management REST API.
+ * Uses the service-role key directly in the Authorization header —
+ * the only approach that works reliably from the browser.
  */
 async function deleteAllSupabaseUsers(): Promise<void> {
-  const adminClient = getAdminClient();
-  if (!adminClient) return;
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return;
 
   try {
-    const { data } = await adminClient.auth.admin.listUsers({ perPage: 1000 });
-    const users = data?.users ?? [];
-    await Promise.allSettled(users.map((u) => adminClient.auth.admin.deleteUser(u.id)));
+    // 1. List all users (up to 1000)
+    const listRes = await fetch(
+      `${SUPABASE_URL}/auth/v1/admin/users?per_page=1000`,
+      {
+        headers: {
+          Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+          apikey: SERVICE_ROLE_KEY,
+        },
+      }
+    );
+
+    if (!listRes.ok) return;
+
+    const body = await listRes.json();
+    // Supabase returns { users: [...] } or an array directly
+    const users: { id: string }[] = Array.isArray(body) ? body : (body.users ?? []);
+
+    // 2. Delete each user individually
+    await Promise.allSettled(
+      users.map((u) =>
+        fetch(`${SUPABASE_URL}/auth/v1/admin/users/${u.id}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+            apikey: SERVICE_ROLE_KEY,
+          },
+        })
+      )
+    );
   } catch {
     // Best-effort — continue even if backend deletion fails
   }
