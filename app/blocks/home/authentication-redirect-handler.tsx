@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import classnames from 'classnames';
 import style from './authentication-redirect-handler.module.css';
 import { ROLE_DASHBOARDS } from '../../data/mock';
-import { useRole } from '../../hooks/use-role';
+import { useAuth } from '../../hooks/use-auth';
 
 export interface AuthenticationRedirectHandlerProps {
   className?: string;
@@ -11,16 +11,15 @@ export interface AuthenticationRedirectHandlerProps {
 
 export function AuthenticationRedirectHandler({ className }: AuthenticationRedirectHandlerProps) {
   const navigate = useNavigate();
-  const role = useRole();
+  const { isLoggedIn, user } = useAuth();
 
   useEffect(() => {
-    const isLoggedIn = true; // Mock: always logged in
-    if (isLoggedIn) {
-      navigate(ROLE_DASHBOARDS[role], { replace: true });
+    if (isLoggedIn && user) {
+      navigate(ROLE_DASHBOARDS[user.role], { replace: true });
     } else {
-      navigate('/login', { replace: true });
+      navigate('/setup/super-admin-signup', { replace: true });
     }
-  }, [navigate, role]);
+  }, [navigate, isLoggedIn, user]);
 
   return (
     <div className={classnames(style.root, className)}>

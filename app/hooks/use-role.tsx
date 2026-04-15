@@ -1,9 +1,12 @@
-import { MOCK_USER, type UserRole } from '../data/mock';
+import { useAuth } from './use-auth';
+import type { UserRole } from '../data/mock';
 
 export function useRole(): UserRole {
-  return MOCK_USER.role;
+  const { user } = useAuth();
+  return user?.role ?? 'employee';
 }
 
 export function useCurrentUser() {
-  return MOCK_USER;
+  const { user } = useAuth();
+  return user ?? { id: '', name: 'Guest', email: '', role: 'employee' as UserRole, avatar: 'G' };
 }

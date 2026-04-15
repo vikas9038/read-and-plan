@@ -4,6 +4,7 @@ import { LayoutDashboard, Bell, User, LogOut, Settings, ChevronDown, Menu, X, Za
 import classnames from 'classnames';
 import style from './navigation-header.module.css';
 import { useCurrentUser, useRole } from '../../hooks/use-role';
+import { useAuth } from '../../hooks/use-auth';
 import { NAV_ITEMS, ROLE_LABELS } from '../../data/mock';
 
 export interface NavigationHeaderProps {
@@ -15,11 +16,14 @@ export function NavigationHeader({ className }: NavigationHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const user = useCurrentUser();
   const role = useRole();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const navItems = NAV_ITEMS[role];
 
   const handleLogout = () => {
-    navigate('/login');
+    setDropdownOpen(false);
+    logout();
+    navigate('/login', { replace: true });
   };
 
   return (

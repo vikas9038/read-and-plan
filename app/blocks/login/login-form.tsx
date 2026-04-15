@@ -4,7 +4,8 @@ import { Mail, Lock, AlertCircle, LogIn } from 'lucide-react';
 import classnames from 'classnames';
 import style from './login-form.module.css';
 import { ROLE_DASHBOARDS } from '../../data/mock';
-import { useRole } from '../../hooks/use-role';
+import { useAuth } from '../../hooks/use-auth';
+import { findUserByCredentials } from '../../data/users';
 
 export interface LoginFormProps {
   className?: string;
@@ -17,7 +18,7 @@ export function LoginForm({ className }: LoginFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const role = useRole();
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,8 +28,17 @@ export function LoginForm({ className }: LoginFormProps) {
     }
     setLoading(true);
     setError('');
-    await new Promise((r) => setTimeout(r, 800));
-    navigate(ROLE_DASHBOARDS[role]);
+    await new Promise((r) => setTimeout(r, 600));
+
+    const user = findUserByCredentials(email, password);
+    if (!user) {
+      setError('Invalid email or password. Please try again.');
+      setLoading(false);
+      return;
+    }
+
+    login(user);
+    navigate(ROLE_DASHBOARDS[user.role], { replace: true });
     setLoading(false);
   };
 
@@ -96,6 +106,16 @@ export function LoginForm({ className }: LoginFormProps) {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
+
+      <div className={style.demoCredentials}>
+        <p className={style.demoTitle}>Demo credentials:</p>
+        <p className={style.demoItem}><strong>Super Admin:</strong> superadmin@omnipayroll.com</p>
+        <p className={style.demoItem}><strong>Company Admin:</strong> admin@acmecorp.com</p>
+        <p className={style.demoItem}><strong>HR:</strong> hr@acmecorp.com</p>
+        <p className={style.demoItem}><strong>Accountant:</strong> accountant@acmecorp.com</p>
+        <p className={style.demoItem}><strong>Employee:</strong> employee@acmecorp.com</p>
+        <p className={style.demoItem}><em>Password for all: password123</em></p>
+      </div>
     </div>
   );
 }
