@@ -42,10 +42,21 @@
   color: var(--color-text-primary);
   font-size: var(--text-sm);
   width: 100%;
+  box-sizing: border-box;
+  font-family: var(--family-body);
 }
 
 .input:focus, .select:focus {
   outline: none;
   border-color: var(--color-border-focus);
   box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+}
+
+.inputError {
+  border-color: var(--color-danger, #ef4444);
+}
+
+.error {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-danger, #ef4444);
 }

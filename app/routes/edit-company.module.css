@@ -1,21 +1,6 @@
-.root {
-  padding: var(--space-8);
-  max-width: 1000px;
-}
-
-.header {
-  margin-bottom: var(--space-6);
-}
-
-.header h1 {
-  font-family: var(--family-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.header p {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-1);
-}
+.root { max-width: 1100px; margin: 0 auto; padding: var(--space-6); }
+.header { margin-bottom: var(--space-6); }
+.header h1 { font-family: var(--family-display); font-size: var(--text-2xl); font-weight: 700; color: var(--color-text-primary); margin-bottom: var(--space-1); }
+.header p { font-size: var(--text-sm); color: var(--color-text-secondary); }
+.actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+.savedMsg { font-size: var(--text-sm); color: var(--color-success, #16a34a); font-weight: 600; }
