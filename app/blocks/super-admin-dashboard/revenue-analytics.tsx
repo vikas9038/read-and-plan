@@ -5,15 +5,11 @@ export interface RevenueAnalyticsProps {
   className?: string;
 }
 
-const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-const VALUES = [42, 55, 48, 61, 58, 74, 65, 80, 72, 88, 85, 96];
-const MAX = Math.max(...VALUES);
-
 const METRICS = [
-  { label: 'Total Revenue', value: '₹42.8L' },
-  { label: 'This Month', value: '₹4.2L' },
-  { label: 'Pending', value: '₹3.2L' },
-  { label: 'Failed', value: '₹0.8L' },
+  { label: 'Total Revenue', value: '₹0' },
+  { label: 'This Month', value: '₹0' },
+  { label: 'Pending', value: '₹0' },
+  { label: 'Failed', value: '₹0' },
 ];
 
 export function RevenueAnalytics({ className }: RevenueAnalyticsProps) {
@@ -35,20 +31,8 @@ export function RevenueAnalytics({ className }: RevenueAnalyticsProps) {
           </div>
         ))}
       </div>
-      <div className={style.chart}>
-        {VALUES.map((v, i) => (
-          <div
-            key={i}
-            className={style.bar}
-            style={{ height: `${(v / MAX) * 100}%` }}
-            title={`${MONTHS[i]}: ₹${v}K`}
-          />
-        ))}
-      </div>
-      <div className={style.chartLabels}>
-        {MONTHS.map((m) => (
-          <span key={m} className={style.chartLabel}>{m}</span>
-        ))}
+      <div className={style.emptyChart}>
+        <p>No revenue data yet. Add companies and subscriptions to see analytics.</p>
       </div>
     </div>
   );

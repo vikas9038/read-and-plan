@@ -4,11 +4,11 @@ import style from './invoice-summary-cards.module.css';
 export interface InvoiceSummaryCardsProps { className?: string; }
 
 const CARDS = [
-  { label: 'Total Invoices', value: '1,204' },
-  { label: 'Paid', value: '1,089' },
-  { label: 'Unpaid', value: '67' },
-  { label: 'Overdue', value: '48' },
-  { label: 'Total Amount', value: '₹48.3L' },
+  { label: 'Total Invoices', value: '0' },
+  { label: 'Paid', value: '0' },
+  { label: 'Unpaid', value: '0' },
+  { label: 'Overdue', value: '0' },
+  { label: 'Total Amount', value: '₹0' },
 ];
 
 export function InvoiceSummaryCards({ className }: InvoiceSummaryCardsProps) {

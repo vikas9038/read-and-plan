@@ -1,76 +1,75 @@
 .root {
-  background: var(--gradient-card);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  margin-bottom: var(--space-6);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-6);
-  gap: var(--space-4);
-  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
 }
 
 .title {
-  font-family: var(--family-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-text);
 }
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .metric {
-  background: var(--color-bg-overlay);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
 }
 
 .metricLabel {
   font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-2);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
 }
 
 .metricValue {
-  font-family: var(--family-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-lg);
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--color-text);
+}
+
+.emptyChart {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  padding: var(--space-4);
 }
 
 .chart {
-  height: 200px;
+  height: 160px;
   display: flex;
   align-items: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  background: var(--color-bg-overlay);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  gap: 4px;
+  padding: var(--space-2) 0;
 }
 
 .bar {
   flex: 1;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--gradient-primary);
-  opacity: 0.8;
-  transition: opacity var(--transition-fast);
-  min-width: 0;
-  position: relative;
+  background: var(--color-primary);
+  border-radius: 3px 3px 0 0;
+  opacity: 0.75;
+  transition: opacity 0.2s;
 }
 
 .bar:hover {
@@ -79,18 +78,13 @@
 
 .chartLabels {
   display: flex;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  margin-top: var(--space-2);
+  justify-content: space-between;
+  margin-top: var(--space-1);
 }
 
 .chartLabel {
-  flex: 1;
-  text-align: center;
   font-size: 10px;
   color: var(--color-text-muted);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1;
+  text-align: center;
 }

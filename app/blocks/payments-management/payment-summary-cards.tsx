@@ -4,11 +4,11 @@ import style from './payment-summary-cards.module.css';
 export interface PaymentSummaryCardsProps { className?: string; }
 
 const CARDS = [
-  { label: 'Total Payments', value: '1,204' },
-  { label: 'Successful', value: '1,089' },
-  { label: 'Failed', value: '67' },
-  { label: 'Pending', value: '48' },
-  { label: 'Total Collected', value: '₹42.8L' },
+  { label: 'Total Payments', value: '0' },
+  { label: 'Successful', value: '0' },
+  { label: 'Failed', value: '0' },
+  { label: 'Pending', value: '0' },
+  { label: 'Total Collected', value: '₹0' },
 ];
 
 export function PaymentSummaryCards({ className }: PaymentSummaryCardsProps) {

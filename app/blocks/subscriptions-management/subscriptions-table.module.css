@@ -58,3 +58,10 @@
 }
 
 .actionBtn svg { width: 14px; height: 14px; }
+
+.emptyState {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 60px var(--space-4) !important;
+  font-size: var(--text-sm);
+}

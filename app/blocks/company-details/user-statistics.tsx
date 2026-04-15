@@ -7,10 +7,10 @@ export interface UserStatisticsProps {
 }
 
 const STATS = [
-  { label: 'HR Users', value: '5' },
-  { label: 'Accountants', value: '2' },
-  { label: 'Employees', value: '250' },
-  { label: 'Active Users', value: '257' },
+  { label: 'HR Users', value: '0' },
+  { label: 'Accountants', value: '0' },
+  { label: 'Employees', value: '0' },
+  { label: 'Active Users', value: '0' },
 ];
 
 export function UserStatistics({ className, companyId }: UserStatisticsProps) {

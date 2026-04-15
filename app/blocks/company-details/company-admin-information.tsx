@@ -18,16 +18,16 @@ export function CompanyAdminInformation({ className, companyId }: CompanyAdminIn
         </Link>
       </div>
       <div className={style.adminCard}>
-        <div className={style.avatar}>JS</div>
+        <div className={style.avatar}>—</div>
         <div className={style.adminInfo}>
-          <h4>John Smith</h4>
-          <p>john.smith@techcorp.com</p>
+          <h4>No admin assigned</h4>
+          <p>—</p>
         </div>
       </div>
       <div className={style.fields}>
-        <div className={style.field}><span className={style.fieldLabel}>User ID</span><span className={style.fieldValue}>john.smith</span></div>
-        <div className={style.field}><span className={style.fieldLabel}>Phone</span><span className={style.fieldValue}>+91 9876543210</span></div>
-        <div className={style.field}><span className={style.fieldLabel}>Status</span><span className="badge badge-success">Active</span></div>
+        <div className={style.field}><span className={style.fieldLabel}>User ID</span><span className={style.fieldValue}>—</span></div>
+        <div className={style.field}><span className={style.fieldLabel}>Phone</span><span className={style.fieldValue}>—</span></div>
+        <div className={style.field}><span className={style.fieldLabel}>Status</span><span className="badge badge-neutral">—</span></div>
       </div>
     </div>
   );

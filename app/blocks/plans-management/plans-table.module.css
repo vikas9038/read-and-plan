@@ -86,3 +86,10 @@
   color: var(--color-error);
   border-color: var(--color-error-border);
 }
+
+.emptyState {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 60px var(--space-4) !important;
+  font-size: var(--text-sm);
+}

@@ -6,11 +6,11 @@ export interface PlansAnalyticsProps {
 }
 
 const ANALYTICS = [
-  { label: 'Total Plans', value: '4' },
-  { label: 'Active Plans', value: '3' },
-  { label: 'Inactive Plans', value: '1' },
-  { label: 'Most Used', value: 'Professional' },
-  { label: 'Total Companies', value: '104' },
+  { label: 'Total Plans', value: '0' },
+  { label: 'Active Plans', value: '0' },
+  { label: 'Inactive Plans', value: '0' },
+  { label: 'Most Used', value: '—' },
+  { label: 'Total Companies', value: '0' },
 ];
 
 export function PlansAnalytics({ className }: PlansAnalyticsProps) {

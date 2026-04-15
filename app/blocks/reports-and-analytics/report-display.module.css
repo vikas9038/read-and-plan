@@ -5,3 +5,4 @@
 .table td { padding: var(--space-3) var(--space-4); font-size: var(--text-sm); color: var(--color-text-primary); border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; }
 .table tr:last-child td { border-bottom: none; }
 .table tbody tr:hover td { background: rgba(79, 110, 247, 0.03); }
+.emptyState { text-align: center; color: var(--color-text-secondary); padding: 60px var(--space-4) !important; font-size: var(--text-sm); }
